@@ -130,7 +130,6 @@ class DCSBM(BaseSBM):
                 "`adjacency` can only hold non-negative integers for poisson likelihood."
             )
 
-
     def _validate_parameters(self, partition=None, rates=None, correction=None):
 
         if partition is not None:
@@ -162,7 +161,6 @@ class DCSBM(BaseSBM):
                     "`rates` input must be non-negative for poisson likelihood."
                 )
             self.rates = rates.astype(float).copy()
-
 
         if correction is not None:
             if self.degree_corrected:

@@ -72,7 +72,6 @@ def _fit(
         ## Recompute structure matrix ##
         B = M / (n @ n.T).clip(1, None)
 
-
         ## Early stopping ##
         converged = (Z_old != Z).mean() < tol
         if epoch >= min_iter and converged:
