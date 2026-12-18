@@ -1,3 +1,3 @@
-from .estimate import SBM, DropSBM
-from .estimate_tab import TabSBM, DropTabSBM
-from .estimate_bi import BiSBM, DropBiSBM
+from .estimate_dc import DCSBM
+from .estimate_dc import loglike as dc_loglike
+from .estimate import SBM, loglike
