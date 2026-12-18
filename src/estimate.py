@@ -16,6 +16,7 @@ def loglike(B: ndarray, M: ndarray, n: ndarray) -> float:
     L = M * clog(B) + (n @ n.T - M) * clog(1 - B)
     return L.sum() / n.sum() ** 2
 
+
 def _fit(
     A,
     Z0,
@@ -64,10 +65,13 @@ def _fit(
         Z_old = Z.copy()
         Z.indices[:], Z.data[:] = Z_update.argmax(1), 1
 
-        ## Recompute structure matrix ##
+        ## Recompute sufficient statistics ##
         M = (Z.T @ (A @ Z)).toarray()
         n = Z.sum(0)[:, None]
+
+        ## Recompute structure matrix ##
         B = M / (n @ n.T).clip(1, None)
+
 
         ## Early stopping ##
         converged = (Z_old != Z).mean() < tol

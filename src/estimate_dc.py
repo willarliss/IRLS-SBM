@@ -69,9 +69,11 @@ def _fit(
         Z_old = Z.copy()
         Z.indices[:], Z.data[:] = Z_update.argmax(1), 1
 
-        ## Recompute structure matrix ##
+        ## Recompute sufficient statistics ##
         M = (Z.T @ (A @ Z)).toarray()
         n = Z.sum(0)[:, None]
+
+        ## Recompute structure matrix ##
         B = M / (n @ n.T).clip(1, None)
         ## Recompute degree correction vector ##
         c = d / (Z @ (Z.T @ d)).clip(1, None) * (Z @ n)
