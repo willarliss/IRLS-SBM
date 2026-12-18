@@ -12,11 +12,9 @@ from scipy.stats import bernoulli
 from .misc import clog, solve, BaseSBM, EPS
 
 
-def loglike(Z: csr_array, B: ndarray,
-            M: ndarray, n: ndarray) -> float:
+def loglike(B: ndarray, M: ndarray, n: ndarray) -> float:
     L = M * clog(B) + (n @ n.T - M) * clog(1 - B)
-    return L.sum() / Z.shape[0] ** 2
-
+    return L.sum() / n.sum() ** 2
 
 def _fit(
     A,
@@ -38,7 +36,7 @@ def _fit(
     n = Z.sum(0)[:, None]
 
     if track_scores:
-        trace = [loglike(Z, B, M, n)]
+        trace = [loglike(B, M, n)]
     else:
         trace = None
 
@@ -77,7 +75,7 @@ def _fit(
             break
 
         if track_scores:
-            trace.append(loglike(Z, B, M, n))
+            trace.append(loglike(B, M, n))
 
     else:
         warnings.warn("Estimation did not converge.")

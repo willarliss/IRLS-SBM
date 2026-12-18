@@ -12,11 +12,10 @@ from scipy.stats import poisson
 from .misc import clog, solve, BaseSBM, EPS
 
 
-def loglike(Z: csr_array, B: ndarray, c : ndarray,
-            M: ndarray, n: ndarray, d: ndarray) -> float:
+def loglike(B: ndarray, c : ndarray, M: ndarray, n: ndarray, d: ndarray) -> float:
     L = M * clog(B) - (n @ n.T) * B
     ll = L.sum() + 2 * (d * clog(c)).sum()
-    return ll / Z.shape[0] ** 2
+    return ll / n.sum() ** 2
 
 
 def _fit(
@@ -41,7 +40,7 @@ def _fit(
     n = Z.sum(0)[:, None]
 
     if track_scores:
-        trace = [loglike(Z, B, c, M, n, d)]
+        trace = [loglike(B, c, M, n, d)]
     else:
         trace = None
 
@@ -83,7 +82,7 @@ def _fit(
             break
 
         if track_scores:
-            trace.append(loglike(Z, B, c, M, n, d))
+            trace.append(loglike(B, c, M, n, d))
 
     else:
         warnings.warn("Estimation did not converge.")
