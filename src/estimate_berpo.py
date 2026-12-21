@@ -77,11 +77,12 @@ def _fit(
         n = Z.sum(0)[:, None]
 
         ## Recompute structure matrix ##
-        B_new = M / (n @ n.T).clip(1, None)
-        B = (1-gamma) * B + gamma * B_new
+        B = clog((n @ n.T) / (n @ n.T - M).clip(1, None))
+        # B_new = clog((n @ n.T) / (n @ n.T - M).clip(1, None))
+        # B = (1-gamma) * B + gamma * B_new
 
         ## Early stopping ##
-        converged = np.linalg.norm(Z_update_old-Z_update, 'fro').mean() < tol
+        converged = np.linalg.norm(Z_update_old-Z_update, 'fro') < tol
         if epoch >= min_iter and converged:
             break
 
