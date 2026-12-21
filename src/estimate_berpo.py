@@ -44,7 +44,6 @@ def _fit(
         trace = None
 
     Z_update = Z + np.random.default_rng(seed).uniform(-0.1, 0.1, Z.shape)
-    Z_update *= gamma * (1-gamma)
 
     converged = False
     for epoch in range(max_iter):
