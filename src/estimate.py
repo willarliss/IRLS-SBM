@@ -21,7 +21,7 @@ def _fit(
     A,
     Z0,
     B0,
-    alpha=0.0,
+    alpha=1e-4,
     track_scores=False,
     max_iter=100,
     min_iter=10,

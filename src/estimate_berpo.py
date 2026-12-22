@@ -21,7 +21,7 @@ def _fit(
     A,
     Z0,
     B0,
-    alpha=0.0,
+    alpha=1e-5,
     track_scores=False,
     max_iter=100,
     min_iter=10,
@@ -171,7 +171,7 @@ class BerPoSBM(BaseSBM):
     def fit(
         self,
         *,
-        alpha: float = 1e-4,
+        alpha: float = 1e-5,
         track_scores: bool = False,
         max_iter: int = 100,
         min_iter: int = 10,
