@@ -22,12 +22,10 @@ def _fit(
     Z0,
     B0,
     alpha=0.0,
-    gamma=0.9,
     track_scores=False,
     max_iter=100,
     min_iter=10,
     tol=0.01,
-    seed=None,
 ):
 
     Z, B = Z0.copy(), B0.copy()
@@ -43,8 +41,6 @@ def _fit(
     else:
         trace = None
 
-    Z_update = Z + np.random.default_rng(seed).uniform(-0.1, 0.1, Z.shape)
-
     converged = False
     for epoch in range(max_iter):
 
@@ -55,7 +51,7 @@ def _fit(
         w = w_block[Z.indices, None]
         ZBW = ZB * w
 
-        P = (1 - np.exp(-B[Z.indices])).clip(EPS, None)
+        P = (1 - np.exp(-B)).clip(EPS, None)[Z.indices]
         AZ = (A @ Z).toarray()
 
         ## Compute hessian (shared Fisher info) and gradients ##
@@ -66,10 +62,10 @@ def _fit(
         np.fill_diagonal(hess, hess.diagonal() + alpha)
 
         ## Perform Fisher scoring updates ##
-        Z_update_old = Z_update.copy()
-        Z_update = (1-gamma) * Z_update + gamma * solve(hess, grad).T
+        Z_update = Z.toarray() + solve(hess, grad).T
 
         ## Update partition ##
+        Z_old = Z.copy()
         Z.indices[:], Z.data[:] = Z_update.argmax(1), 1
 
         ## Recompute sufficient statistics ##
@@ -78,11 +74,9 @@ def _fit(
 
         ## Recompute structure matrix ##
         B = clog((n @ n.T) / (n @ n.T - M).clip(1, None))
-        # B_new = clog((n @ n.T) / (n @ n.T - M).clip(1, None))
-        # B = (1-gamma) * B + gamma * B_new
 
         ## Early stopping ##
-        converged = np.linalg.norm(Z_update_old-Z_update, 'fro') < tol
+        converged = (Z_old != Z).mean() < tol
         if epoch >= min_iter and converged:
             break
 
@@ -178,7 +172,6 @@ class BerPoSBM(BaseSBM):
         self,
         *,
         alpha: float = 1e-4,
-        gamma: float = 0.9,
         track_scores: bool = False,
         max_iter: int = 100,
         min_iter: int = 10,
@@ -190,12 +183,10 @@ class BerPoSBM(BaseSBM):
             self.partition,
             self.probabilities,
             alpha=alpha,
-            gamma=gamma,
             track_scores=track_scores,
             max_iter=max_iter,
             min_iter=min_iter,
             tol=tol,
-            seed=self.seed,
         )
 
         self.partition = results["node_partition"]
@@ -241,4 +232,4 @@ class BerPoSBM(BaseSBM):
         return self.partition.toarray().copy()
 
     def get_block_probabilities(self) -> ndarray:
-        return self.probabilities.copy()
+        return 1 - np.exp(-self.probabilities.copy())
