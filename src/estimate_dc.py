@@ -66,8 +66,9 @@ def _fit(
         Z_update = solve(hess, grad).T
 
         ## Update partition ##
-        Z_old = Z.copy()
-        Z.indices[:], Z.data[:] = Z_update.argmax(1), 1
+        index = Z_update.argmax(1)
+        converged = (Z.indices != index).mean() < tol
+        Z.indices[:], Z.data[:] = index, 1
 
         ## Recompute sufficient statistics ##
         M = (Z.T @ (A @ Z)).toarray()
@@ -79,7 +80,6 @@ def _fit(
         c = d / (Z @ (Z.T @ d)).clip(1, None) * (Z @ n)
 
         ## Early stopping ##
-        converged = (Z_old != Z).mean() < tol
         if epoch >= min_iter and converged:
             break
 
